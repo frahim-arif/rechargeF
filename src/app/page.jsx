@@ -1,42 +1,105 @@
-
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
 import Navbar from "../Components/Navbar";
-import Image from "next/image";
 
 import {
   Smartphone,
   Tv,
   Receipt,
-  Wallet,
+  Send,
   ShieldCheck,
   Zap,
-  ArrowRight,
+  Wallet,
+  Plus,
+  Eye,
+  EyeOff,
+  RefreshCw,
+  ChevronRight,
+  History,
+  House,
+  UserRound,
+  LogIn,
   CheckCircle2,
-  BadgeIndianRupee,
-  FileText,
+  Landmark,
 } from "lucide-react";
 
-const API =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+
+/* ---------- static data ---------- */
+
+const SERVICES = [
+  {
+    title: "Mobile",
+    desc: "Jio, Airtel, Vi, BSNL",
+    icon: Smartphone,
+    href: "/recharge",
+    tint: "bg-sky-100 text-sky-700",
+  },
+  {
+    title: "DTH",
+    desc: "Tata Play, Dish TV",
+    icon: Tv,
+    href: "/dth",
+    tint: "bg-rose-100 text-rose-700",
+  },
+  {
+    title: "Bills",
+    desc: "Electricity, gas, water",
+    icon: Receipt,
+    href: "/bbps",
+    tint: "bg-emerald-100 text-emerald-700",
+  },
+  {
+    title: "Transfer",
+    desc: "To any bank account",
+    icon: Send,
+    href: "/dmt",
+    tint: "bg-amber-100 text-amber-700",
+  },
+];
+
+const HIGHLIGHTS = [
+  { icon: Zap, title: "Instant recharge", text: "Paid from your wallet, done in seconds." },
+  { icon: ShieldCheck, title: "Secure payments", text: "Every transaction is verified and logged." },
+  { icon: Landmark, title: "BBPS ready", text: "Pay utility bills from one place." },
+];
+
+const BENEFITS = [
+  "Mobile recharge & BBPS bills",
+  "Domestic money transfer (DMT)",
+  "Admin dashboard with reports",
+  "Full wallet transaction history",
+];
+
+const TABS = [
+  { label: "Home", href: "/", icon: House },
+  { label: "Recharge", href: "/recharge", icon: Smartphone },
+  { label: "Wallet", href: "/wallet", icon: Wallet },
+  { label: "History", href: "/transactions", icon: History },
+  { label: "Account", href: "/dashboard", icon: UserRound },
+];
+
+/* ---------- page ---------- */
 
 export default function HomePage() {
+  const pathname = usePathname();
+
   const [user, setUser] = useState(null);
   const [walletBalance, setWalletBalance] = useState(null);
   const [walletLoading, setWalletLoading] = useState(true);
   const [walletError, setWalletError] = useState(false);
+  const [hideBalance, setHideBalance] = useState(false);
 
   // Load logged-in user and actual wallet balance
   const fetchHomeData = useCallback(async () => {
     try {
       const storedUser = localStorage.getItem("user");
       const token = localStorage.getItem("token");
-      console.log("HOME USER:", !!storedUser);
-console.log("HOME TOKEN:", !!token);
-console.log("API URL:", API);
 
       if (!storedUser) {
         setUser(null);
@@ -70,9 +133,7 @@ console.log("API URL:", API);
       setWalletError(false);
 
       const response = await axios.get(`${API}/wallet/balance`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { Authorization: `Bearer ${token}` },
       });
 
       if (response.data?.success === false) {
@@ -90,17 +151,11 @@ console.log("API URL:", API);
       setWalletBalance(balance);
 
       // Update local user cache with the latest balance
-      const updatedUser = {
-        ...parsedUser,
-        wallet: balance,
-      };
-
+      const updatedUser = { ...parsedUser, wallet: balance };
       setUser(updatedUser);
       localStorage.setItem("user", JSON.stringify(updatedUser));
-
     } catch (error) {
       console.error("Home Wallet Error:", error);
-
       setWalletBalance(null);
       setWalletError(true);
 
@@ -115,15 +170,9 @@ console.log("API URL:", API);
   useEffect(() => {
     fetchHomeData();
 
-    const handleFocus = () => {
-      fetchHomeData();
-    };
-
+    const handleFocus = () => fetchHomeData();
     window.addEventListener("focus", handleFocus);
-
-    return () => {
-      window.removeEventListener("focus", handleFocus);
-    };
+    return () => window.removeEventListener("focus", handleFocus);
   }, [fetchHomeData]);
 
   const formattedBalance =
@@ -134,464 +183,325 @@ console.log("API URL:", API);
           maximumFractionDigits: 2,
         });
 
-  const services = [
-    {
-      title: "Mobile Recharge",
-      desc: "Recharge Jio, Airtel, Vi & BSNL instantly.",
-      icon: <Smartphone size={30} />,
-      href: "/recharge",
-      color: "from-blue-500 to-cyan-500",
-      status: "Explore",
-      button: "Recharge Now",
-    },
-    {
-      title: "DTH Recharge",
-      desc: "Recharge Tata Play, Airtel DTH & Dish TV.",
-      icon: <Tv size={30} />,
-      href: "/dth",
-      color: "from-pink-500 to-red-500",
-      status: "Explore",
-      button: "Recharge",
-    },
-    {
-      title: "BBPS Bill Payment",
-      desc: "Electricity, Gas, Water & Broadband Bills.",
-      icon: <Receipt size={30} />,
-      href: "/bbps",
-      color: "from-green-500 to-emerald-600",
-      status: "Explore",
-      button: "Pay Bill",
-    },
-    {
-      title: "Money Transfer",
-      desc: "Transfer money to any bank account instantly.",
-      icon: <Wallet size={30} />,
-      href: "/dmt",
-      color: "from-orange-500 to-yellow-500",
-      status: "Explore",
-      button: "Transfer",
-    },
-  ];
+  const firstName = (user?.name || user?.fullName || "").trim().split(" ")[0];
+  const greeting = user ? `Hi${firstName ? `, ${firstName}` : ""}` : "Welcome";
+
+  const statusLabel = walletLoading
+    ? "Updating"
+    : walletError
+    ? "Unavailable"
+    : user
+    ? "Live"
+    : "Guest";
 
   return (
-    <main className="min-h-screen overflow-hidden bg-slate-50 text-slate-900">
-      <div className="fixed inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,#dbeafe,transparent_34%),radial-gradient(circle_at_top_right,#ede9fe,transparent_30%),radial-gradient(circle_at_bottom,#dcfce7,transparent_24%)]" />
+    <main className="min-h-screen bg-[#F3F5FA] pb-28 text-[#0B1437] md:pb-0">
+      {/* Desktop navbar (mobile uses the app bar + bottom tabs below) */}
+      <div className="hidden md:block">
+        <Navbar />
+      </div>
 
-      <Navbar />
-
-      {/* HERO */}
-      <section className="mx-auto grid max-w-7xl items-center gap-14 px-5 py-16 md:px-8 md:py-24 lg:grid-cols-2">
-        <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white px-4 py-2 text-sm font-bold text-blue-700 shadow-sm">
-            🚀 Recharge • BBPS • DMT Platform
-          </div>
-
-          <h1 className="mt-4 text-3xl font-extrabold leading-[1.1] tracking-tight text-slate-900 md:text-4xl lg:text-5xl">
-            <br />
-
-            <span className="mt-2 inline-block bg-gradient-to-r from-blue-600 via-cyan-500 to-indigo-600 bg-clip-text text-3xl font-black tracking-wide text-transparent md:text-4xl lg:text-5xl">
-              Fast & Secure
-            </span>
-          </h1>
-
-          <p className="mt-8 max-w-1xl text-xl font-medium leading-9 text-slate-600 md:text-1xl">
-            Experience{" "}
-            <span className="text-blue-400">Mobile Recharge</span>,{" "}
-            <span className="text-pink-400">DTH Recharge</span>,{" "}
-            <span className="text-emerald-400">BBPS Bill Payments</span>{" "}
-            and{" "}
-            <span className="text-orange-400">
-              Domestic Money Transfer
-            </span>
-          </p>
-
-          <br />
-
-          <div className="relative z-20 mt-9 flex flex-col gap-4 sm:flex-row">
-            <Link
-              href={user ? "/dashboard" : "/register"}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-blue-600 px-8 py-4 text-lg font-bold text-white shadow-xl shadow-blue-200 transition hover:-translate-y-0.5 hover:bg-blue-700"
-            >
-              {user ? "Go to Dashboard" : "Create Account"}
-              <ArrowRight size={22} />
-            </Link>
-
-            <Link
-              href={user ? "/recharge" : "/login"}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 px-8 py-4 text-lg font-bold text-slate-700 shadow-sm transition hover:bg-slate-50"
-            >
-              {user ? "Recharge Now" : "Login"}
-              <ArrowRight size={22} />
-            </Link>
-          </div>
-
-          <div className="mt-10 grid gap-4 sm:grid-cols-3">
-            {[
-              ["Instant Recharge", <Zap key="zap" size={24} />],
-              ["Secure Payments", <ShieldCheck key="shield" size={24} />],
-              ["Wallet System", <Wallet key="wallet" size={24} />],
-            ].map(([title, icon]) => (
-              <div
-                key={title}
-                className="flex items-center gap-3 rounded-2xl border border-white bg-white/80 p-4 shadow-sm backdrop-blur"
-              >
-                <div className="rounded-xl bg-blue-50 p-3 text-blue-600">
-                  {icon}
-                </div>
-                <p className="font-bold text-slate-800">{title}</p>
-              </div>
-            ))}
+      {/* MOBILE APP BAR */}
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#E3E7F1] bg-[#F3F5FA]/90 px-5 py-3 backdrop-blur md:hidden">
+        <div className="flex items-center gap-3">
+          <Image
+            src="/log.png"
+            alt="RechargeF"
+            width={36}
+            height={36}
+            className="h-9 w-9 rounded-xl object-contain"
+            priority
+          />
+          <div className="leading-tight">
+            <p className="text-xs text-slate-500">{greeting}</p>
+            <p className="text-base font-extrabold">RechargeF</p>
           </div>
         </div>
 
-        {/* WALLET CARD */}
-        <div className="relative px-4 md:px-0">
-          <div className="pointer-events-none absolute -inset-3 rounded-[40px] bg-gradient-to-r from-blue-300/50 to-indigo-300/50 blur-2xl md:-inset-6 md:rounded-[48px] md:blur-3xl" />
+        {user ? (
+          <Link
+            href="/dashboard"
+            aria-label="Open account"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0B1437] text-sm font-bold text-white active:scale-95"
+          >
+            {firstName ? firstName[0].toUpperCase() : <UserRound size={18} />}
+          </Link>
+        ) : (
+          <Link
+            href="/login"
+            className="flex items-center gap-2 rounded-full bg-[#0B1437] px-4 py-2 text-sm font-bold text-white active:scale-95"
+          >
+            <LogIn size={16} />
+            Login
+          </Link>
+        )}
+      </header>
 
-          <div className="relative overflow-hidden rounded-[30px] bg-gradient-to-br from-blue-600 via-indigo-700 to-slate-950 p-5 text-white shadow-2xl md:rounded-[36px] md:p-8">
-            <div className="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
-            <div className="absolute -bottom-16 -left-16 h-44 w-44 rounded-full bg-blue-300/20 blur-3xl" />
+      <div className="mx-auto max-w-6xl px-5 pt-5 md:px-8 md:pt-10">
+        <div className="grid gap-6 lg:grid-cols-[400px_1fr] lg:gap-8">
+          {/* ---------------- LEFT: WALLET ---------------- */}
+          <aside className="lg:sticky lg:top-24 lg:self-start">
+            <p className="mb-3 hidden text-sm font-semibold text-slate-500 md:block">
+              {greeting}
+            </p>
 
-            {/* HEADER */}
-            <div className="relative flex items-start justify-between gap-4">
-              <div>
-                <p className="text-sm font-medium text-blue-100">
-                  RechargeF Wallet
+            <section className="relative overflow-hidden rounded-[28px] bg-[#0B1437] p-6 text-white shadow-[0_24px_60px_-20px_rgba(11,20,55,0.55)]">
+              {/* subtle ring pattern */}
+              <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full border border-white/10" />
+              <div className="pointer-events-none absolute -right-8 -top-8 h-40 w-40 rounded-full border border-white/10" />
+
+              <div className="relative flex items-center justify-between">
+                <p className="text-sm font-medium text-slate-300">
+                  Wallet balance
                 </p>
 
-                <h2 className="mt-1 text-2xl font-black leading-tight md:text-3xl">
-                  Smart Balance
-                </h2>
-              </div>
-
-              <div className="shrink-0 rounded-2xl border border-white/20 bg-white/15 p-3 backdrop-blur md:p-4">
-                <Wallet size={30} className="md:size-[34px]" />
-              </div>
-            </div>
-
-            {/* BALANCE BOX */}
-            <div className="relative mt-7 rounded-3xl border border-white/20 bg-white/10 p-5 backdrop-blur-xl md:mt-8 md:p-6">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 shadow-lg">
-                    <Wallet size={18} className="text-white" />
-                  </div>
-
-                  <div>
-                    <p className="text-xs uppercase tracking-wider text-blue-200">
-                      Available Balance
-                    </p>
-
-                    <p className="text-sm font-semibold text-white">
-                      RechargeF Wallet
-                    </p>
-                  </div>
-                </div>
-
-                <span className="flex items-center gap-2 rounded-full border border-emerald-300/30 bg-gradient-to-r from-emerald-400 to-green-500 px-4 py-2 text-xs font-bold text-white shadow-lg">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
-                  {walletLoading
-                    ? "Loading"
-                    : walletError
-                    ? "Unavailable"
-                    : user
-                    ? "Connected"
-                    : "Guest"}
+                <span className="flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      walletError
+                        ? "bg-red-400"
+                        : user
+                        ? "bg-[#C6F432]"
+                        : "bg-slate-400"
+                    }`}
+                  />
+                  {statusLabel}
                 </span>
               </div>
 
-              <h1 className="mt-3 break-all text-4xl font-black tracking-tight md:text-6xl">
-                ₹{formattedBalance}
-              </h1>
+              <div className="relative mt-3 flex items-center gap-3">
+                {walletLoading ? (
+                  <div className="h-12 w-48 animate-pulse rounded-xl bg-white/10" />
+                ) : (
+                  <p className="break-all text-[42px] font-black leading-none tracking-tight md:text-5xl">
+                    {hideBalance ? "₹ ••••" : `₹${formattedBalance}`}
+                  </p>
+                )}
+
+                {user && (
+                  <button
+                    type="button"
+                    onClick={() => setHideBalance((v) => !v)}
+                    aria-label={hideBalance ? "Show balance" : "Hide balance"}
+                    className="rounded-full bg-white/10 p-2 text-slate-200 transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C6F432]"
+                  >
+                    {hideBalance ? <Eye size={16} /> : <EyeOff size={16} />}
+                  </button>
+                )}
+              </div>
 
               {walletError && (
-                <p className="mt-2 text-xs font-medium text-red-200">
-                  Unable to load balance. Please refresh the page.
-                </p>
+                <button
+                  type="button"
+                  onClick={fetchHomeData}
+                  className="relative mt-3 flex items-center gap-2 text-sm font-semibold text-red-200 underline-offset-4 hover:underline"
+                >
+                  <RefreshCw size={14} />
+                  Couldn&apos;t load balance. Tap to retry
+                </button>
               )}
 
               {!user && (
-                <p className="mt-2 text-xs text-blue-200">
-                  Login to view your wallet balance.
+                <p className="relative mt-3 text-sm text-slate-300">
+                  Log in to see your balance and start paying.
                 </p>
               )}
 
-              <div className="mt-6 grid grid-cols-2 gap-3">
+              <div className="relative mt-6 grid grid-cols-2 gap-3">
                 <Link
                   href={user ? "/wallet" : "/login"}
-                  className="rounded-2xl bg-white px-3 py-3 text-center text-sm font-bold text-blue-700 shadow-lg transition hover:scale-[1.02] md:text-base"
+                  className="flex items-center justify-center gap-2 rounded-2xl bg-[#C6F432] px-4 py-3.5 text-[15px] font-extrabold text-[#0B1437] transition active:scale-[0.97]"
                 >
-                  Add Money
+                  <Plus size={18} strokeWidth={3} />
+                  Add money
                 </Link>
 
                 <Link
-                  href={user ? "/recharge" : "/login"}
-                  className="rounded-2xl border border-white/30 px-3 py-3 text-center text-sm font-bold text-white transition hover:bg-white/10 md:text-base"
+                  href={user ? "/recharge" : "/register"}
+                  className="flex items-center justify-center gap-2 rounded-2xl border border-white/20 px-4 py-3.5 text-[15px] font-bold text-white transition hover:bg-white/10 active:scale-[0.97]"
                 >
-                  Recharge
+                  {user ? "Recharge" : "Create account"}
                 </Link>
               </div>
-            </div>
+            </section>
 
-            {/* STATS */}
-            <div className="relative mt-5 grid grid-cols-3 gap-2 text-center md:mt-6 md:gap-3">
-              <div className="rounded-2xl border border-white/10 bg-white/10 p-3 backdrop-blur md:p-4">
-                <h3 className="text-lg font-black md:text-2xl">24/7</h3>
-                <p className="mt-1 text-[11px] text-blue-100 md:text-xs">
-                  Service
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-white/10 bg-white/10 p-3 backdrop-blur md:p-4">
-                <h3 className="text-lg font-black md:text-2xl">BBPS</h3>
-                <p className="mt-1 text-[11px] text-blue-100 md:text-xs">
-                  Bills
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-white/10 bg-white/10 p-3 backdrop-blur md:p-4">
-                <h3 className="text-lg font-black md:text-2xl">DMT</h3>
-                <p className="mt-1 text-[11px] text-blue-100 md:text-xs">
-                  Transfer
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SERVICES */}
-      <h1 className="text-center text-2xl">Our Services</h1>
-
-      <div className="mt-10 grid gap-6 px-5 md:grid-cols-4 md:px-0">
-        {services.map((service) => (
-          <Link
-            key={service.title}
-            href={service.href}
-            className="group relative overflow-hidden rounded-3xl border border-slate-200 p-4 shadow-md transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl md:p-6"
-          >
-            <div className="absolute right-0 top-0 h-28 w-28 rounded-full bg-blue-50 blur-3xl transition-all group-hover:bg-blue-100 md:h-32 md:w-32" />
-
-            <div className="relative flex items-start gap-4 md:items-center md:gap-5">
-              <div
-                className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${service.color} text-white shadow-lg transition duration-300 group-hover:rotate-6 group-hover:scale-110 md:h-20 md:w-20 md:rounded-3xl`}
-              >
-                {service.icon}
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-lg font-bold leading-tight text-slate-900 md:text-2xl">
-                    {service.title}
-                  </h3>
-
-                  <span className="shrink-0 rounded-full bg-blue-100 px-2.5 py-1 text-[10px] font-bold text-blue-600 md:px-3 md:text-xs">
-                    {service.status}
-                  </span>
-                </div>
-
-                <p className="mt-2 text-xs leading-5 text-slate-600 md:text-base md:leading-7">
-                  {service.desc}
-                </p>
-
-                <span
-                  className={`mt-4 inline-block rounded-xl bg-gradient-to-r ${service.color} px-4 py-2.5 text-xs font-bold text-white transition duration-300 group-hover:scale-105 md:mt-5 md:px-5 md:py-3 md:text-sm`}
-                >
-                  {service.button}
+            {/* quick links under wallet */}
+            <Link
+              href={user ? "/transactions" : "/login"}
+              className="mt-4 flex items-center justify-between rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#E3E7F1] transition active:scale-[0.98]"
+            >
+              <div className="flex items-center gap-3">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EEF1FB] text-[#3A4BD1]">
+                  <History size={20} />
                 </span>
-              </div>
-            </div>
-          </Link>
-        ))}
-      </div>
-
-      {/* INFO */}
-      <section className="mx-auto max-w-7xl px-4 pb-20 md:px-8 md:pb-24">
-        <div className="grid gap-6 lg:grid-cols-2">
-          {/* LEFT CARD */}
-          <div className="relative overflow-hidden rounded-[30px] bg-gradient-to-br from-slate-950 via-slate-900 to-blue-900 p-6 text-white shadow-2xl md:rounded-[34px] md:p-10">
-            <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-blue-500/20 blur-3xl" />
-
-            <div className="relative">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-green-500/20">
-                <BadgeIndianRupee
-                  size={34}
-                  className="text-green-400"
-                />
-              </div>
-
-              <h2 className="mt-6 text-2xl font-black leading-tight md:text-4xl">
-                Wallet Based Secure System
-              </h2>
-
-              <p className="mt-4 text-sm leading-7 text-slate-300 md:text-lg">
-                Har recharge, BBPS bill payment aur DMT transaction wallet
-                balance se securely process hota hai. Fast, safe aur
-                reliable experience.
-              </p>
-
-              <div className="mt-8 flex flex-wrap gap-3">
-                <span className="rounded-full bg-white/10 px-4 py-2 text-xs font-semibold backdrop-blur">
-                  🔒 Secure
-                </span>
-
-                <span className="rounded-full bg-white/10 px-4 py-2 text-xs font-semibold backdrop-blur">
-                  ⚡ Instant
-                </span>
-
-                <span className="rounded-full bg-white/10 px-4 py-2 text-xs font-semibold backdrop-blur">
-                  🇮🇳 BBPS Ready
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* RIGHT CARD */}
-          <div className="rounded-[30px] border border-slate-200 p-6 shadow-xl md:rounded-[34px] md:p-10">
-            <h2 className="text-2xl font-black text-slate-900 md:text-4xl">
-              Why RechargeF?
-            </h2>
-
-            <p className="mt-3 text-sm text-slate-500 md:text-base">
-              Everything you need to run your recharge business efficiently.
-            </p>
-
-            <div className="mt-8 space-y-5">
-              {[
-                "Mobile Recharge & BBPS Services",
-                "Domestic Money Transfer (DMT)",
-                "Admin Dashboard with Reports",
-                "Wallet & MongoDB Transaction History",
-              ].map((text) => (
-                <div
-                  key={text}
-                  className="flex items-start gap-4 rounded-2xl bg-slate-50 p-4 transition hover:bg-blue-50"
-                >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-100">
-                    <CheckCircle2 size={20} className="text-green-600" />
-                  </div>
-
-                  <p className="text-sm font-semibold leading-6 text-slate-700 md:text-lg">
-                    {text}
+                <div>
+                  <p className="font-bold">Transaction history</p>
+                  <p className="text-sm text-slate-500">
+                    Recharge, bills and transfers
                   </p>
                 </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="mx-auto max-w-7xl px-5 pb-24 md:px-8">
-        <div className="overflow-hidden rounded-[36px] bg-gradient-to-r from-blue-600 to-indigo-700 p-8 text-white shadow-2xl md:p-12">
-          <div className="grid items-center gap-8 lg:grid-cols-2">
-            <div>
-              <FileText size={42} className="text-blue-100" />
-
-              <h2 className="mt-5 text-4xl font-black">
-                Track every transaction
-              </h2>
-
-              <p className="mt-4 max-w-xl text-blue-100">
-                Recharge, BBPS aur DMT ki history user aur admin dono ke
-                liye clear report ke saath.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-4 sm:flex-row lg:justify-end">
-              <Link
-                href={user ? "/transactions" : "/login"}
-                className="rounded-2xl bg-white px-7 py-4 text-center font-bold text-blue-700"
-              >
-                View Transactions
-              </Link>
-
-              <Link
-                href={user ? "/wallet" : "/register"}
-                className="rounded-2xl border border-white/30 px-7 py-4 text-center font-bold text-white"
-              >
-                {user ? "Add Wallet Money" : "Get Started"}
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* FOOTER */}
-      <footer className="border-t border-slate-200 bg-gradient-to-br from-slate-50 to-white py-10">
-        <div className="mx-auto max-w-7xl px-4 md:px-8">
-          <div className="flex flex-col items-center justify-between gap-8 md:flex-row">
-            {/* LOGO */}
-            <div className="flex flex-col items-center gap-3 text-center md:flex-row md:items-center md:text-left">
-              <Image
-                src="/log.png"
-                alt="RechargeF"
-                width={60}
-                height={60}
-                className="h-14 w-auto md:h-16"
-                priority
-              />
-
-              <div>
-                <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">
-                  India's Smart Recharge, BBPS & Money Transfer Platform.
-                  Fast, Secure and Reliable Digital Payments.
-                </p>
               </div>
-            </div>
+              <ChevronRight className="text-slate-400" size={20} />
+            </Link>
+          </aside>
 
-            {/* QUICK LINKS */}
-            <div className="flex flex-wrap items-center justify-center gap-6 text-sm font-medium text-slate-600">
-              <Link href="/" className="transition hover:text-blue-600">
-                Home
-              </Link>
+          {/* ---------------- RIGHT: CONTENT ---------------- */}
+          <div className="space-y-8">
+            {/* SERVICES */}
+            <section>
+              <div className="mb-3 flex items-end justify-between">
+                <h2 className="text-xl font-extrabold">Pay & recharge</h2>
+              </div>
 
-              <Link
-                href="/recharge"
-                className="transition hover:text-blue-600"
-              >
-                Recharge
-              </Link>
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+                {SERVICES.map(({ title, desc, icon: Icon, href, tint }) => (
+                  <Link
+                    key={title}
+                    href={href}
+                    className="group flex flex-col rounded-3xl bg-white p-4 shadow-sm ring-1 ring-[#E3E7F1] transition hover:shadow-md active:scale-[0.97] md:p-5"
+                  >
+                    <span
+                      className={`flex h-12 w-12 items-center justify-center rounded-2xl ${tint} md:h-14 md:w-14`}
+                    >
+                      <Icon size={26} />
+                    </span>
 
-              <Link
-                href="/bbps"
-                className="transition hover:text-blue-600"
-              >
-                BBPS
-              </Link>
+                    <p className="mt-4 text-lg font-extrabold">{title}</p>
+                    <p className="mt-0.5 text-sm leading-5 text-slate-500">
+                      {desc}
+                    </p>
+                  </Link>
+                ))}
+              </div>
+            </section>
 
-              <Link
-                href="/wallet"
-                className="transition hover:text-blue-600"
-              >
-                Wallet
-              </Link>
+            {/* HIGHLIGHTS — swipeable on mobile */}
+            <section>
+              <h2 className="mb-3 text-xl font-extrabold">Why people use it</h2>
 
-              <Link
-                href="/contact"
-                className="transition hover:text-blue-600"
-              >
-                Contact
-              </Link>
-            </div>
-          </div>
+              <div className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
+                {HIGHLIGHTS.map(({ icon: Icon, title, text }) => (
+                  <div
+                    key={title}
+                    className="w-[78%] shrink-0 snap-start rounded-3xl bg-white p-5 ring-1 ring-[#E3E7F1] md:w-auto"
+                  >
+                    <Icon size={22} className="text-[#3A4BD1]" />
+                    <p className="mt-3 font-extrabold">{title}</p>
+                    <p className="mt-1 text-sm leading-6 text-slate-500">
+                      {text}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
 
-          {/* BOTTOM */}
-          <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-slate-200 pt-6 text-center md:flex-row">
-            <p className="text-sm text-slate-500">
-              © 2026{" "}
-              <span className="font-semibold text-slate-700">
-                RechargeF
-              </span>
-              . All rights reserved.
-            </p>
+            {/* WALLET SYSTEM INFO */}
+            <section className="rounded-3xl bg-white p-6 ring-1 ring-[#E3E7F1] md:p-8">
+              <h2 className="text-xl font-extrabold md:text-2xl">
+                One wallet for everything
+              </h2>
+              <p className="mt-2 max-w-xl text-slate-500">
+                Every recharge, bill payment and transfer is paid from your
+                wallet balance, so you always know what you have spent.
+              </p>
 
-            <p className="text-sm text-slate-500">
-              Made with ❤️ in India
-            </p>
+              <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+                {BENEFITS.map((text) => (
+                  <li
+                    key={text}
+                    className="flex items-center gap-3 rounded-2xl bg-[#F3F5FA] px-4 py-3"
+                  >
+                    <CheckCircle2
+                      size={20}
+                      className="shrink-0 text-emerald-600"
+                    />
+                    <span className="text-sm font-semibold">{text}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                <Link
+                  href={user ? "/dashboard" : "/register"}
+                  className="rounded-2xl bg-[#0B1437] px-6 py-3.5 text-center font-bold text-white transition active:scale-[0.98]"
+                >
+                  {user ? "Open dashboard" : "Create free account"}
+                </Link>
+                <Link
+                  href={user ? "/wallet" : "/login"}
+                  className="rounded-2xl border border-[#D5DAE8] px-6 py-3.5 text-center font-bold transition hover:bg-[#F3F5FA] active:scale-[0.98]"
+                >
+                  {user ? "Add wallet money" : "Login"}
+                </Link>
+              </div>
+            </section>
           </div>
         </div>
+      </div>
+
+      {/* FOOTER (desktop) */}
+      <footer className="mt-16 hidden border-t border-[#E3E7F1] bg-white py-8 md:block">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-8">
+          <div className="flex items-center gap-4">
+            <Image
+              src="/log.png"
+              alt="RechargeF"
+              width={48}
+              height={48}
+              className="h-12 w-auto"
+            />
+            <p className="max-w-sm text-sm leading-6 text-slate-500">
+              India&apos;s smart recharge, BBPS and money transfer platform.
+            </p>
+          </div>
+
+          <nav className="flex items-center gap-6 text-sm font-semibold text-slate-600">
+            <Link href="/" className="hover:text-[#3A4BD1]">Home</Link>
+            <Link href="/recharge" className="hover:text-[#3A4BD1]">Recharge</Link>
+            <Link href="/bbps" className="hover:text-[#3A4BD1]">BBPS</Link>
+            <Link href="/wallet" className="hover:text-[#3A4BD1]">Wallet</Link>
+            <Link href="/contact" className="hover:text-[#3A4BD1]">Contact</Link>
+          </nav>
+        </div>
+
+        <p className="mx-auto mt-6 max-w-6xl px-8 text-sm text-slate-400">
+          © 2026 RechargeF. All rights reserved. Made in India.
+        </p>
       </footer>
+
+      {/* MOBILE BOTTOM TAB BAR */}
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E3E7F1] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      >
+        <ul className="mx-auto grid max-w-md grid-cols-5">
+          {TABS.map(({ label, href, icon: Icon }) => {
+            const active = pathname === href;
+            return (
+              <li key={label}>
+                <Link
+                  href={user || href === "/" || href === "/recharge" ? href : "/login"}
+                  aria-current={active ? "page" : undefined}
+                  className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-bold"
+                >
+                  <span
+                    className={`flex h-8 w-14 items-center justify-center rounded-full transition ${
+                      active
+                        ? "bg-[#0B1437] text-white"
+                        : "text-slate-500"
+                    }`}
+                  >
+                    <Icon size={20} />
+                  </span>
+                  <span className={active ? "text-[#0B1437]" : "text-slate-500"}>
+                    {label}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
     </main>
   );
 }

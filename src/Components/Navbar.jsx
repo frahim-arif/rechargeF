@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -12,9 +12,29 @@ import {
   LayoutDashboard,
   Smartphone,
   ReceiptText,
-  Sparkles,
+  Receipt,
+  Tv,
+  Send,
+  Plus,
   ChevronRight,
 } from "lucide-react";
+
+/* ---------- static data ---------- */
+
+const NAV_LINKS = [
+  { name: "Recharge", href: "/recharge", icon: Smartphone },
+  { name: "Wallet", href: "/wallet", icon: Wallet },
+  { name: "Transactions", href: "/transactions", icon: ReceiptText },
+];
+
+const SERVICES = [
+  { name: "Mobile", href: "/recharge", icon: Smartphone, tint: "bg-sky-100 text-sky-700" },
+  { name: "DTH", href: "/dth", icon: Tv, tint: "bg-rose-100 text-rose-700" },
+  { name: "Bills", href: "/bbps", icon: Receipt, tint: "bg-emerald-100 text-emerald-700" },
+  { name: "Transfer", href: "/dmt", icon: Send, tint: "bg-amber-100 text-amber-700" },
+];
+
+/* ---------- component ---------- */
 
 export default function Navbar() {
   const router = useRouter();
@@ -23,31 +43,56 @@ export default function Navbar() {
   const [user, setUser] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  useEffect(() => {
-    const loadUser = () => {
-      const storedUser = localStorage.getItem("user");
+  const loadUser = useCallback(() => {
+    const storedUser = localStorage.getItem("user");
 
-      if (storedUser) {
-        try {
-          setUser(JSON.parse(storedUser));
-        } catch {
-          localStorage.removeItem("user");
-          setUser(null);
-        }
-      } else {
-        setUser(null);
-      }
-    };
+    if (!storedUser) {
+      setUser(null);
+      return;
+    }
 
-    loadUser();
-    window.addEventListener("storage", loadUser);
-
-    return () => window.removeEventListener("storage", loadUser);
+    try {
+      setUser(JSON.parse(storedUser));
+    } catch {
+      localStorage.removeItem("user");
+      setUser(null);
+    }
   }, []);
 
+  // Keep user + wallet fresh: on mount, route change, tab focus, other tabs
+  useEffect(() => {
+    loadUser();
+    window.addEventListener("storage", loadUser);
+    window.addEventListener("focus", loadUser);
+
+    return () => {
+      window.removeEventListener("storage", loadUser);
+      window.removeEventListener("focus", loadUser);
+    };
+  }, [loadUser, pathname]);
+
+  // Close the menu after navigating
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
+
+  // Escape closes the menu, and the page behind it doesn't scroll
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const onKey = (e) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+
+    document.addEventListener("keydown", onKey);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [menuOpen]);
 
   const handleLogout = () => {
     localStorage.removeItem("user");
@@ -57,235 +102,321 @@ export default function Navbar() {
     router.push("/login");
   };
 
-  const navLinks = [
-    {
-      name: "Recharge",
-      href: "/recharge",
-      icon: Smartphone,
-    },
-    {
-      name: "Wallet",
-      href: "/wallet",
-      icon: Wallet,
-    },
-    {
-      name: "Transactions",
-      href: "/transactions",
-      icon: ReceiptText,
-    },
-  ];
+  const isActive = (href) =>
+    href === "/" ? pathname === "/" : pathname?.startsWith(href);
 
-  const isActive = (href) => pathname === href;
+  const balance = Number(user?.wallet || 0).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+  const displayName = (user?.name || user?.fullName || "").trim();
+  const initial = displayName ? displayName[0].toUpperCase() : "U";
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-indigo-100/70 bg-white/90 shadow-[0_4px_25px_rgba(79,70,229,0.06)] backdrop-blur-2xl">
-      <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-
-        {/* LOGO */}
-        <Link href="/" className="group flex shrink-0 items-center gap-2">
-          <div className="relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 shadow-lg shadow-indigo-200 transition-transform duration-300 group-hover:rotate-6">
-            <Sparkles size={23} className="text-white" />
-          </div>
-
-          <div className="flex flex-col leading-none">
-            <span className="text-[23px] font-black tracking-tight text-slate-900">
-              Recharge<span className="text-indigo-600">F</span>
+    <>
+      <header className="sticky top-0 z-50 border-b border-[#E3E7F1] bg-white/90 backdrop-blur">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5 lg:h-[68px] lg:px-8">
+          {/* LOGO */}
+          <Link href="/" className="flex shrink-0 items-center gap-2.5">
+            <Image
+              src="/log.png"
+              alt=""
+              width={36}
+              height={36}
+              className="h-9 w-9 rounded-xl object-contain"
+              priority
+            />
+            <span className="text-[19px] font-black tracking-tight text-[#0B1437]">
+              Recharge<span className="text-[#3A4BD1]">F</span>
             </span>
-            <span className="mt-1 text-[9px] font-bold uppercase tracking-[2.5px] text-slate-400">
-              Smart Digital Payments
-            </span>
-          </div>
-        </Link>
-
-        {/* DESKTOP NAVIGATION */}
-        <div className="hidden items-center gap-1 lg:flex">
-
-          <Link
-            href="/#services"
-            className="rounded-xl px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-700"
-          >
-            Services
           </Link>
 
-          {user &&
-            navLinks.map((item) => {
-              const Icon = item.icon;
-
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${
-                    isActive(item.href)
-                      ? "bg-indigo-50 text-indigo-700"
-                      : "text-slate-600 hover:bg-indigo-50 hover:text-indigo-700"
-                  }`}
-                >
-                  <Icon size={17} />
-                  {item.name}
-                </Link>
-              );
-            })}
-        </div>
-
-        {/* DESKTOP USER ACTIONS */}
-        <div className="hidden items-center gap-3 md:flex">
-
-          {user ? (
-            <>
-              <div className="flex items-center gap-2 rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-50 to-violet-50 px-4 py-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-indigo-600 shadow-sm">
-                  <Wallet size={17} />
-                </div>
-
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Wallet Balance
-                  </p>
-                  <p className="text-sm font-extrabold text-indigo-700">
-                    ₹ {Number(user?.wallet || 0).toFixed(2)}
-                  </p>
-                </div>
-              </div>
-
-              <Link
-                href="/dashboard"
-                className="flex items-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-200 transition hover:-translate-y-0.5 hover:from-indigo-700 hover:to-violet-700"
-              >
-                <LayoutDashboard size={17} />
-                Dashboard
-              </Link>
-
-              <button
-                onClick={handleLogout}
-                className="flex items-center gap-2 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-bold text-red-600 transition hover:bg-red-100"
-              >
-                <LogOut size={17} />
-                Logout
-              </button>
-            </>
-          ) : (
-            <>
-              <Link
-                href="/login"
-                className="rounded-xl px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700"
-              >
-                Login
-              </Link>
-
-              <Link
-                href="/register"
-                className="rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-200 transition hover:-translate-y-0.5 hover:shadow-xl"
-              >
-                Get Started
-                <ChevronRight className="ml-1 inline" size={16} />
-              </Link>
-            </>
-          )}
-        </div>
-
-        {/* MOBILE MENU BUTTON */}
-        <button
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={menuOpen}
-          className="flex h-11 w-11 items-center justify-center rounded-xl border border-indigo-100 bg-indigo-50 text-indigo-700 transition hover:bg-indigo-100 md:hidden"
-        >
-          {menuOpen ? <X size={23} /> : <Menu size={23} />}
-        </button>
-      </div>
-
-      {/* MOBILE MENU */}
-      {menuOpen && (
-        <div className="border-t border-indigo-100 bg-white px-4 pb-5 pt-4 shadow-xl md:hidden">
-          <div className="mx-auto grid max-w-7xl gap-2">
-
+          {/* DESKTOP LINKS */}
+          <nav
+            aria-label="Main"
+            className="hidden items-center gap-1 lg:flex"
+          >
             <Link
               href="/#services"
-              onClick={() => setMenuOpen(false)}
-              className="rounded-xl px-4 py-3 font-semibold text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700"
+              className="rounded-full px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-[#F3F5FA] hover:text-[#0B1437]"
             >
               Services
             </Link>
 
+            {user &&
+              NAV_LINKS.map(({ name, href, icon: Icon }) => {
+                const active = isActive(href);
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    aria-current={active ? "page" : undefined}
+                    className={`flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition ${
+                      active
+                        ? "bg-[#0B1437] text-white"
+                        : "text-slate-600 hover:bg-[#F3F5FA] hover:text-[#0B1437]"
+                    }`}
+                  >
+                    <Icon size={16} />
+                    {name}
+                  </Link>
+                );
+              })}
+          </nav>
+
+          {/* DESKTOP ACTIONS */}
+          <div className="hidden items-center gap-3 lg:flex">
             {user ? (
               <>
-                {navLinks.map((item) => {
-                  const Icon = item.icon;
-
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setMenuOpen(false)}
-                      className={`flex items-center gap-3 rounded-xl px-4 py-3 font-semibold transition ${
-                        isActive(item.href)
-                          ? "bg-indigo-50 text-indigo-700"
-                          : "text-slate-700 hover:bg-indigo-50 hover:text-indigo-700"
-                      }`}
-                    >
-                      <Icon size={19} />
-                      {item.name}
-                    </Link>
-                  );
-                })}
+                <Link
+                  href="/wallet"
+                  className="flex items-center gap-3 rounded-full bg-[#F3F5FA] py-1.5 pl-1.5 pr-4 ring-1 ring-[#E3E7F1] transition hover:ring-[#C6CCE0]"
+                >
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#C6F432] text-[#0B1437]">
+                    <Plus size={16} strokeWidth={3} />
+                  </span>
+                  <span className="leading-tight">
+                    <span className="block text-[11px] font-medium text-slate-500">
+                      Wallet
+                    </span>
+                    <span className="block text-sm font-extrabold text-[#0B1437]">
+                      ₹{balance}
+                    </span>
+                  </span>
+                </Link>
 
                 <Link
                   href="/dashboard"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-3 font-bold text-white shadow-md shadow-indigo-200"
+                  className="flex items-center gap-2 rounded-full bg-[#0B1437] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#16225A] active:scale-[0.97]"
                 >
-                  <LayoutDashboard size={18} />
+                  <LayoutDashboard size={16} />
                   Dashboard
                 </Link>
 
-                <div className="mt-2 flex items-center justify-between rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-50 to-violet-50 p-4">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-indigo-600 shadow-sm">
-                      <Wallet size={20} />
-                    </div>
-                    <div>
-                      <p className="text-xs font-semibold text-slate-500">
-                        Available Balance
-                      </p>
-                      <p className="text-lg font-black text-indigo-700">
-                        ₹ {Number(user?.wallet || 0).toFixed(2)}
-                      </p>
-                    </div>
-                  </div>
-                  <Sparkles size={21} className="text-violet-500" />
-                </div>
-
                 <button
+                  type="button"
                   onClick={handleLogout}
-                  className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-red-50 py-3 font-bold text-red-600 transition hover:bg-red-100"
+                  aria-label="Log out"
+                  title="Log out"
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-slate-500 ring-1 ring-[#E3E7F1] transition hover:bg-red-50 hover:text-red-600 hover:ring-red-100"
                 >
-                  <LogOut size={18} />
-                  Logout
+                  <LogOut size={17} />
                 </button>
               </>
             ) : (
-              <div className="grid grid-cols-2 gap-3 pt-2">
+              <>
                 <Link
                   href="/login"
-                  onClick={() => setMenuOpen(false)}
-                  className="rounded-xl border border-indigo-200 py-3 text-center font-bold text-indigo-700 transition hover:bg-indigo-50"
+                  className="rounded-full px-5 py-2.5 text-sm font-bold text-[#0B1437] transition hover:bg-[#F3F5FA]"
                 >
                   Login
                 </Link>
 
                 <Link
                   href="/register"
-                  onClick={() => setMenuOpen(false)}
-                  className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-3 text-center font-bold text-white shadow-md"
+                  className="flex items-center gap-1 rounded-full bg-[#0B1437] py-2.5 pl-5 pr-4 text-sm font-bold text-white transition hover:bg-[#16225A] active:scale-[0.97]"
                 >
-                  Register
+                  Get started
+                  <ChevronRight size={16} />
                 </Link>
-              </div>
+              </>
             )}
           </div>
+
+          {/* MOBILE / TABLET ACTIONS */}
+          <div className="flex items-center gap-2 lg:hidden">
+            {user ? (
+              <Link
+                href="/wallet"
+                className="flex items-center gap-1.5 rounded-full bg-[#F3F5FA] px-3 py-2 text-sm font-extrabold text-[#0B1437] ring-1 ring-[#E3E7F1] active:scale-95"
+              >
+                <Wallet size={15} className="text-[#3A4BD1]" />₹{balance}
+              </Link>
+            ) : (
+              <Link
+                href="/login"
+                className="rounded-full px-3 py-2 text-sm font-bold text-[#0B1437]"
+              >
+                Login
+              </Link>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={menuOpen}
+              aria-controls="mobile-sheet"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0B1437] text-white active:scale-95"
+            >
+              <Menu size={20} />
+            </button>
+          </div>
         </div>
-      )}
-    </nav>
+      </header>
+
+      {/* MOBILE BOTTOM SHEET (sits outside the header so blur doesn't trap it) */}
+      <div
+        className={`fixed inset-0 z-[60] lg:hidden ${
+          menuOpen ? "" : "pointer-events-none"
+        }`}
+        aria-hidden={!menuOpen}
+      >
+        {/* backdrop */}
+        <button
+          type="button"
+          tabIndex={menuOpen ? 0 : -1}
+          aria-label="Close menu"
+          onClick={() => setMenuOpen(false)}
+          className={`absolute inset-0 bg-[#0B1437]/50 transition-opacity duration-300 ${
+            menuOpen ? "opacity-100" : "opacity-0"
+          }`}
+        />
+
+        {/* sheet */}
+        <div
+          id="mobile-sheet"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+          className={`absolute inset-x-0 bottom-0 max-h-[88vh] overflow-y-auto rounded-t-[28px] bg-[#F3F5FA] px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3 shadow-2xl transition-transform duration-300 ease-out ${
+            menuOpen ? "translate-y-0" : "translate-y-full"
+          }`}
+        >
+          <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-[#D5DAE8]" />
+
+          <div className="mb-4 flex items-center justify-between">
+            {user ? (
+              <div className="flex items-center gap-3">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0B1437] text-base font-bold text-white">
+                  {initial}
+                </span>
+                <div className="leading-tight">
+                  <p className="font-extrabold text-[#0B1437]">
+                    {displayName || "Your account"}
+                  </p>
+                  <p className="text-sm text-slate-500">
+                    {user?.mobile || user?.phone || user?.email || ""}
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <p className="text-lg font-extrabold text-[#0B1437]">Menu</p>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setMenuOpen(false)}
+              aria-label="Close menu"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-slate-600 ring-1 ring-[#E3E7F1] active:scale-95"
+            >
+              <X size={20} />
+            </button>
+          </div>
+
+          {/* wallet summary */}
+          {user && (
+            <div className="mb-4 flex items-center justify-between rounded-3xl bg-[#0B1437] p-5 text-white">
+              <div>
+                <p className="text-sm text-slate-300">Wallet balance</p>
+                <p className="mt-1 text-3xl font-black tracking-tight">
+                  ₹{balance}
+                </p>
+              </div>
+
+              <Link
+                href="/wallet"
+                className="flex items-center gap-1.5 rounded-2xl bg-[#C6F432] px-4 py-3 text-sm font-extrabold text-[#0B1437] active:scale-95"
+              >
+                <Plus size={16} strokeWidth={3} />
+                Add money
+              </Link>
+            </div>
+          )}
+
+          {/* services */}
+          <p className="mb-2 text-sm font-bold text-slate-500">Services</p>
+          <div className="grid grid-cols-4 gap-2">
+            {SERVICES.map(({ name, href, icon: Icon, tint }) => (
+              <Link
+                key={name}
+                href={href}
+                className="flex flex-col items-center gap-2 rounded-2xl bg-white px-1 py-3 ring-1 ring-[#E3E7F1] active:scale-95"
+              >
+                <span
+                  className={`flex h-11 w-11 items-center justify-center rounded-xl ${tint}`}
+                >
+                  <Icon size={22} />
+                </span>
+                <span className="text-xs font-bold text-[#0B1437]">{name}</span>
+              </Link>
+            ))}
+          </div>
+
+          {user ? (
+            <>
+              <div className="mt-4 overflow-hidden rounded-2xl bg-white ring-1 ring-[#E3E7F1]">
+                {[
+                  ...NAV_LINKS,
+                  { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+                ].map(({ name, href, icon: Icon }, i) => {
+                  const active = isActive(href);
+                  return (
+                    <Link
+                      key={href}
+                      href={href}
+                      aria-current={active ? "page" : undefined}
+                      className={`flex items-center justify-between px-4 py-3.5 active:bg-[#F3F5FA] ${
+                        i > 0 ? "border-t border-[#EEF0F6]" : ""
+                      }`}
+                    >
+                      <span className="flex items-center gap-3">
+                        <Icon
+                          size={19}
+                          className={active ? "text-[#3A4BD1]" : "text-slate-500"}
+                        />
+                        <span
+                          className={`font-semibold ${
+                            active ? "text-[#3A4BD1]" : "text-[#0B1437]"
+                          }`}
+                        >
+                          {name}
+                        </span>
+                      </span>
+                      <ChevronRight size={18} className="text-slate-400" />
+                    </Link>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-red-50 py-3.5 font-bold text-red-600 ring-1 ring-red-100 active:scale-[0.98]"
+              >
+                <LogOut size={18} />
+                Log out
+              </button>
+            </>
+          ) : (
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <Link
+                href="/login"
+                className="rounded-2xl border border-[#D5DAE8] bg-white py-3.5 text-center font-bold text-[#0B1437] active:scale-[0.98]"
+              >
+                Login
+              </Link>
+              <Link
+                href="/register"
+                className="rounded-2xl bg-[#0B1437] py-3.5 text-center font-bold text-white active:scale-[0.98]"
+              >
+                Create account
+              </Link>
+            </div>
+          )}
+        </div>
+      </div>
+    </>
   );
 }
