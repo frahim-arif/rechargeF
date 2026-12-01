@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+:root {
+  --background: #0f172a;
+  --foreground: #ffffff;
+}
+
+body {
+  background: linear-gradient(
+    to bottom right,
+    #020617,
+    #0f172a,
+    #111827
+  );
+
+  color: white;
+
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Scrollbar */
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #111827;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #3b82f6;
+  border-radius: 20px;
+}
+
+/* Glass Effect */
+
+.glass {
+  background: rgba(15, 23, 42, 0.7);
+
+  backdrop-filter: blur(20px);
+
+  -webkit-backdrop-filter: blur(20px);
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+/* Gradient Button */
+
+.gradient-btn {
+  background: linear-gradient(
+    to right,
+    #2563eb,
+    #3b82f6
+  );
+
+  transition: 0.3s;
+}
+
+.gradient-btn:hover {
+  transform: translateY(-2px);
+  opacity: 0.9;
+}
+
+/* Card Hover */
+
+.card-hover {
+  transition: 0.3s;
+}
+
+.card-hover:hover {
+  transform: translateY(-5px);
+}
