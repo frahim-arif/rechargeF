@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import Sidebar from "./Components/Sidebar";
+import Sidebar from "../../Components/Sidebar";
 
 import api from "@/lib/api";
 
