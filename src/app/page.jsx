@@ -23,7 +23,6 @@ import {
   History,
   House,
   UserRound,
-  LogIn,
   CheckCircle2,
   Landmark,
 } from "lucide-react";
@@ -64,16 +63,16 @@ const SERVICES = [
 ];
 
 const HIGHLIGHTS = [
-  { icon: Zap, title: "Instant recharge", text: "Paid from your wallet, done in seconds." },
-  { icon: ShieldCheck, title: "Secure payments", text: "Every transaction is verified and logged." },
-  { icon: Landmark, title: "BBPS ready", text: "Pay utility bills from one place." },
+  { icon: Zap, title: "Instant recharge", text: "Paid from wallet in seconds." },
+  { icon: ShieldCheck, title: "Secure payments", text: "Every transaction is logged." },
+  { icon: Landmark, title: "BBPS ready", text: "All utility bills in one place." },
 ];
 
 const BENEFITS = [
   "Mobile recharge & BBPS bills",
-  "Domestic money transfer (DMT)",
-  "Admin dashboard with reports",
-  "Full wallet transaction history",
+  "Domestic money transfer",
+  "Admin dashboard & reports",
+  "Full wallet history",
 ];
 
 const TABS = [
@@ -83,6 +82,11 @@ const TABS = [
   { label: "History", href: "/transactions", icon: History },
   { label: "Account", href: "/dashboard", icon: UserRound },
 ];
+
+const CARD_PATTERN = {
+  backgroundImage:
+    "repeating-linear-gradient(135deg, rgba(255,255,255,0.045) 0 1px, transparent 1px 12px)",
+};
 
 /* ---------- page ---------- */
 
@@ -189,73 +193,37 @@ export default function HomePage() {
   const statusLabel = walletLoading
     ? "Updating"
     : walletError
-    ? "Unavailable"
+    ? "Offline"
     : user
     ? "Live"
     : "Guest";
 
   return (
-    <main className="min-h-screen bg-[#F3F5FA] pb-28 text-[#0B1437] md:pb-0">
-      {/* Desktop navbar (mobile uses the app bar + bottom tabs below) */}
-      <div className="hidden md:block">
-        <Navbar />
-      </div>
+    <main className="min-h-screen bg-[#F3F5FA] pb-24 text-[#0B1437] md:pb-0">
+      <Navbar />
 
-      {/* MOBILE APP BAR */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#E3E7F1] bg-[#F3F5FA]/90 px-5 py-3 backdrop-blur md:hidden">
-        <div className="flex items-center gap-3">
-          <Image
-            src="/log.png"
-            alt="RechargeF"
-            width={36}
-            height={36}
-            className="h-9 w-9 rounded-xl object-contain"
-            priority
-          />
-          <div className="leading-tight">
-            <p className="text-xs text-slate-500">{greeting}</p>
-            <p className="text-base font-extrabold">RechargeF</p>
-          </div>
-        </div>
-
-        {user ? (
-          <Link
-            href="/dashboard"
-            aria-label="Open account"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0B1437] text-sm font-bold text-white active:scale-95"
-          >
-            {firstName ? firstName[0].toUpperCase() : <UserRound size={18} />}
-          </Link>
-        ) : (
-          <Link
-            href="/login"
-            className="flex items-center gap-2 rounded-full bg-[#0B1437] px-4 py-2 text-sm font-bold text-white active:scale-95"
-          >
-            <LogIn size={16} />
-            Login
-          </Link>
-        )}
-      </header>
-
-      <div className="mx-auto max-w-6xl px-5 pt-5 md:px-8 md:pt-10">
-        <div className="grid gap-6 lg:grid-cols-[400px_1fr] lg:gap-8">
+      <div className="mx-auto max-w-5xl px-4 pt-4 md:px-6 md:pt-8">
+        <div className="grid gap-5 lg:grid-cols-[340px_1fr] lg:gap-7">
           {/* ---------------- LEFT: WALLET ---------------- */}
-          <aside className="lg:sticky lg:top-24 lg:self-start">
-            <p className="mb-3 hidden text-sm font-semibold text-slate-500 md:block">
-              {greeting}
-            </p>
-
-            <section className="relative overflow-hidden rounded-[28px] bg-[#0B1437] p-6 text-white shadow-[0_24px_60px_-20px_rgba(11,20,55,0.55)]">
-              {/* subtle ring pattern */}
-              <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full border border-white/10" />
-              <div className="pointer-events-none absolute -right-8 -top-8 h-40 w-40 rounded-full border border-white/10" />
+          <aside className="space-y-3 lg:sticky lg:top-[88px] lg:self-start">
+            <section
+              style={CARD_PATTERN}
+              className="relative overflow-hidden rounded-3xl bg-[#0B1437] p-5 text-white shadow-[0_20px_50px_-22px_rgba(11,20,55,0.7)]"
+            >
+              {/* lime glow, the one bold accent */}
+              <div className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-[#C6F432]/25 blur-3xl" />
 
               <div className="relative flex items-center justify-between">
-                <p className="text-sm font-medium text-slate-300">
-                  Wallet balance
-                </p>
+                <div className="flex items-center gap-2">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10">
+                    <Wallet size={14} />
+                  </span>
+                  <p className="text-xs font-semibold text-slate-300">
+                    {greeting} · Wallet
+                  </p>
+                </div>
 
-                <span className="flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">
+                <span className="flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold">
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
                       walletError
@@ -269,11 +237,11 @@ export default function HomePage() {
                 </span>
               </div>
 
-              <div className="relative mt-3 flex items-center gap-3">
+              <div className="relative mt-4 flex items-center gap-2">
                 {walletLoading ? (
-                  <div className="h-12 w-48 animate-pulse rounded-xl bg-white/10" />
+                  <div className="h-9 w-40 animate-pulse rounded-lg bg-white/10" />
                 ) : (
-                  <p className="break-all text-[42px] font-black leading-none tracking-tight md:text-5xl">
+                  <p className="break-all text-[32px] font-black leading-none tracking-tight">
                     {hideBalance ? "₹ ••••" : `₹${formattedBalance}`}
                   </p>
                 )}
@@ -283,9 +251,9 @@ export default function HomePage() {
                     type="button"
                     onClick={() => setHideBalance((v) => !v)}
                     aria-label={hideBalance ? "Show balance" : "Hide balance"}
-                    className="rounded-full bg-white/10 p-2 text-slate-200 transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C6F432]"
+                    className="rounded-full bg-white/10 p-1.5 text-slate-200 transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C6F432]"
                   >
-                    {hideBalance ? <Eye size={16} /> : <EyeOff size={16} />}
+                    {hideBalance ? <Eye size={14} /> : <EyeOff size={14} />}
                   </button>
                 )}
               </div>
@@ -294,144 +262,155 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={fetchHomeData}
-                  className="relative mt-3 flex items-center gap-2 text-sm font-semibold text-red-200 underline-offset-4 hover:underline"
+                  className="relative mt-2 flex items-center gap-1.5 text-xs font-semibold text-red-200 underline-offset-4 hover:underline"
                 >
-                  <RefreshCw size={14} />
+                  <RefreshCw size={12} />
                   Couldn&apos;t load balance. Tap to retry
                 </button>
               )}
 
               {!user && (
-                <p className="relative mt-3 text-sm text-slate-300">
+                <p className="relative mt-2 text-xs text-slate-300">
                   Log in to see your balance and start paying.
                 </p>
               )}
 
-              <div className="relative mt-6 grid grid-cols-2 gap-3">
+              <div className="relative mt-4 grid grid-cols-2 gap-2">
                 <Link
                   href={user ? "/wallet" : "/login"}
-                  className="flex items-center justify-center gap-2 rounded-2xl bg-[#C6F432] px-4 py-3.5 text-[15px] font-extrabold text-[#0B1437] transition active:scale-[0.97]"
+                  className="flex items-center justify-center gap-1.5 rounded-xl bg-[#C6F432] py-2.5 text-sm font-extrabold text-[#0B1437] transition active:scale-[0.97]"
                 >
-                  <Plus size={18} strokeWidth={3} />
+                  <Plus size={15} strokeWidth={3} />
                   Add money
                 </Link>
 
                 <Link
                   href={user ? "/recharge" : "/register"}
-                  className="flex items-center justify-center gap-2 rounded-2xl border border-white/20 px-4 py-3.5 text-[15px] font-bold text-white transition hover:bg-white/10 active:scale-[0.97]"
+                  className="flex items-center justify-center rounded-xl border border-white/20 py-2.5 text-sm font-bold transition hover:bg-white/10 active:scale-[0.97]"
                 >
-                  {user ? "Recharge" : "Create account"}
+                  {user ? "Recharge" : "Sign up"}
                 </Link>
               </div>
             </section>
 
-            {/* quick links under wallet */}
             <Link
               href={user ? "/transactions" : "/login"}
-              className="mt-4 flex items-center justify-between rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#E3E7F1] transition active:scale-[0.98]"
+              className="flex items-center justify-between rounded-2xl bg-white px-4 py-3 ring-1 ring-[#E3E7F1] transition active:scale-[0.98]"
             >
-              <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EEF1FB] text-[#3A4BD1]">
-                  <History size={20} />
+              <span className="flex items-center gap-3">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EEF1FB] text-[#3A4BD1]">
+                  <History size={17} />
                 </span>
-                <div>
-                  <p className="font-bold">Transaction history</p>
-                  <p className="text-sm text-slate-500">
-                    Recharge, bills and transfers
-                  </p>
-                </div>
-              </div>
-              <ChevronRight className="text-slate-400" size={20} />
+                <span className="leading-tight">
+                  <span className="block text-sm font-bold">
+                    Transaction history
+                  </span>
+                  <span className="block text-xs text-slate-500">
+                    Recharge, bills & transfers
+                  </span>
+                </span>
+              </span>
+              <ChevronRight className="text-slate-400" size={18} />
             </Link>
           </aside>
 
           {/* ---------------- RIGHT: CONTENT ---------------- */}
-          <div className="space-y-8">
+          <div className="space-y-6">
             {/* SERVICES */}
-            <section>
-              <div className="mb-3 flex items-end justify-between">
-                <h2 className="text-xl font-extrabold">Pay & recharge</h2>
-              </div>
+            <section id="services" className="scroll-mt-24">
+              <h2 className="mb-2.5 text-base font-extrabold md:text-lg">
+                Pay & recharge
+              </h2>
 
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+              <div className="grid grid-cols-4 gap-2 md:gap-3">
                 {SERVICES.map(({ title, desc, icon: Icon, href, tint }) => (
                   <Link
                     key={title}
                     href={href}
-                    className="group flex flex-col rounded-3xl bg-white p-4 shadow-sm ring-1 ring-[#E3E7F1] transition hover:shadow-md active:scale-[0.97] md:p-5"
+                    className="flex flex-col items-center gap-2 rounded-2xl bg-white p-3 text-center ring-1 ring-[#E3E7F1] transition hover:shadow-md active:scale-95 md:flex-col md:items-start md:p-4 md:text-left"
                   >
                     <span
-                      className={`flex h-12 w-12 items-center justify-center rounded-2xl ${tint} md:h-14 md:w-14`}
+                      className={`flex h-10 w-10 items-center justify-center rounded-xl md:h-11 md:w-11 ${tint}`}
                     >
-                      <Icon size={26} />
+                      <Icon size={20} />
                     </span>
 
-                    <p className="mt-4 text-lg font-extrabold">{title}</p>
-                    <p className="mt-0.5 text-sm leading-5 text-slate-500">
-                      {desc}
-                    </p>
+                    <span>
+                      <span className="block text-xs font-extrabold md:text-sm">
+                        {title}
+                      </span>
+                      <span className="mt-0.5 hidden text-xs leading-4 text-slate-500 md:block">
+                        {desc}
+                      </span>
+                    </span>
                   </Link>
                 ))}
               </div>
             </section>
 
-            {/* HIGHLIGHTS — swipeable on mobile */}
+            {/* HIGHLIGHTS: swipe on mobile, 3 columns on desktop */}
             <section>
-              <h2 className="mb-3 text-xl font-extrabold">Why people use it</h2>
-
-              <div className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
+              <div className="-mx-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
                 {HIGHLIGHTS.map(({ icon: Icon, title, text }) => (
                   <div
                     key={title}
-                    className="w-[78%] shrink-0 snap-start rounded-3xl bg-white p-5 ring-1 ring-[#E3E7F1] md:w-auto"
+                    className="flex w-[72%] shrink-0 snap-start items-center gap-3 rounded-2xl bg-white p-3.5 ring-1 ring-[#E3E7F1] md:w-auto"
                   >
-                    <Icon size={22} className="text-[#3A4BD1]" />
-                    <p className="mt-3 font-extrabold">{title}</p>
-                    <p className="mt-1 text-sm leading-6 text-slate-500">
-                      {text}
-                    </p>
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0B1437] text-[#C6F432]">
+                      <Icon size={17} />
+                    </span>
+                    <span className="leading-tight">
+                      <span className="block text-sm font-extrabold">
+                        {title}
+                      </span>
+                      <span className="mt-0.5 block text-xs text-slate-500">
+                        {text}
+                      </span>
+                    </span>
                   </div>
                 ))}
               </div>
             </section>
 
-            {/* WALLET SYSTEM INFO */}
-            <section className="rounded-3xl bg-white p-6 ring-1 ring-[#E3E7F1] md:p-8">
-              <h2 className="text-xl font-extrabold md:text-2xl">
+            {/* WALLET SYSTEM */}
+            <section className="rounded-3xl bg-white p-5 ring-1 ring-[#E3E7F1] md:p-6">
+              <h2 className="text-base font-extrabold md:text-lg">
                 One wallet for everything
               </h2>
-              <p className="mt-2 max-w-xl text-slate-500">
-                Every recharge, bill payment and transfer is paid from your
-                wallet balance, so you always know what you have spent.
+              <p className="mt-1 max-w-md text-sm text-slate-500">
+                Every recharge, bill and transfer is paid from your wallet, so
+                you always know what you spent.
               </p>
 
-              <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+              <ul className="mt-4 grid gap-2 sm:grid-cols-2">
                 {BENEFITS.map((text) => (
                   <li
                     key={text}
-                    className="flex items-center gap-3 rounded-2xl bg-[#F3F5FA] px-4 py-3"
+                    className="flex items-center gap-2.5 rounded-xl bg-[#F3F5FA] px-3 py-2.5"
                   >
                     <CheckCircle2
-                      size={20}
+                      size={16}
                       className="shrink-0 text-emerald-600"
                     />
-                    <span className="text-sm font-semibold">{text}</span>
+                    <span className="text-xs font-semibold md:text-sm">
+                      {text}
+                    </span>
                   </li>
                 ))}
               </ul>
 
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-4 grid grid-cols-2 gap-2 sm:flex">
                 <Link
                   href={user ? "/dashboard" : "/register"}
-                  className="rounded-2xl bg-[#0B1437] px-6 py-3.5 text-center font-bold text-white transition active:scale-[0.98]"
+                  className="rounded-xl bg-[#0B1437] px-5 py-2.5 text-center text-sm font-bold text-white transition active:scale-[0.97]"
                 >
-                  {user ? "Open dashboard" : "Create free account"}
+                  {user ? "Open dashboard" : "Create account"}
                 </Link>
                 <Link
                   href={user ? "/wallet" : "/login"}
-                  className="rounded-2xl border border-[#D5DAE8] px-6 py-3.5 text-center font-bold transition hover:bg-[#F3F5FA] active:scale-[0.98]"
+                  className="rounded-xl border border-[#D5DAE8] px-5 py-2.5 text-center text-sm font-bold transition hover:bg-[#F3F5FA] active:scale-[0.97]"
                 >
-                  {user ? "Add wallet money" : "Login"}
+                  {user ? "Add money" : "Login"}
                 </Link>
               </div>
             </section>
@@ -440,22 +419,22 @@ export default function HomePage() {
       </div>
 
       {/* FOOTER (desktop) */}
-      <footer className="mt-16 hidden border-t border-[#E3E7F1] bg-white py-8 md:block">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-8">
-          <div className="flex items-center gap-4">
+      <footer className="mt-12 hidden border-t border-[#E3E7F1] bg-white py-6 md:block">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-6 px-6">
+          <div className="flex items-center gap-3">
             <Image
               src="/log.png"
               alt="RechargeF"
-              width={48}
-              height={48}
-              className="h-12 w-auto"
+              width={36}
+              height={36}
+              className="h-9 w-auto"
             />
-            <p className="max-w-sm text-sm leading-6 text-slate-500">
+            <p className="max-w-xs text-xs leading-5 text-slate-500">
               India&apos;s smart recharge, BBPS and money transfer platform.
             </p>
           </div>
 
-          <nav className="flex items-center gap-6 text-sm font-semibold text-slate-600">
+          <nav className="flex items-center gap-5 text-xs font-semibold text-slate-600">
             <Link href="/" className="hover:text-[#3A4BD1]">Home</Link>
             <Link href="/recharge" className="hover:text-[#3A4BD1]">Recharge</Link>
             <Link href="/bbps" className="hover:text-[#3A4BD1]">BBPS</Link>
@@ -464,38 +443,37 @@ export default function HomePage() {
           </nav>
         </div>
 
-        <p className="mx-auto mt-6 max-w-6xl px-8 text-sm text-slate-400">
+        <p className="mx-auto mt-4 max-w-5xl px-6 text-xs text-slate-400">
           © 2026 RechargeF. All rights reserved. Made in India.
         </p>
       </footer>
 
-      {/* MOBILE BOTTOM TAB BAR */}
+      {/* MOBILE FLOATING TAB BAR */}
       <nav
-        aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E3E7F1] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+        aria-label="Quick navigation"
+        className="fixed inset-x-4 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 md:hidden"
       >
-        <ul className="mx-auto grid max-w-md grid-cols-5">
+        <ul className="mx-auto flex max-w-sm items-center justify-between rounded-full bg-[#0B1437] p-1.5 shadow-[0_12px_30px_-8px_rgba(11,20,55,0.6)]">
           {TABS.map(({ label, href, icon: Icon }) => {
             const active = pathname === href;
+            const needsLogin = !user && href !== "/" && href !== "/recharge";
+
             return (
               <li key={label}>
                 <Link
-                  href={user || href === "/" || href === "/recharge" ? href : "/login"}
+                  href={needsLogin ? "/login" : href}
+                  aria-label={label}
                   aria-current={active ? "page" : undefined}
-                  className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-bold"
+                  className={`flex h-11 items-center justify-center gap-1.5 rounded-full transition-all duration-200 active:scale-95 ${
+                    active
+                      ? "bg-[#C6F432] px-4 text-[#0B1437]"
+                      : "w-11 text-slate-300"
+                  }`}
                 >
-                  <span
-                    className={`flex h-8 w-14 items-center justify-center rounded-full transition ${
-                      active
-                        ? "bg-[#0B1437] text-white"
-                        : "text-slate-500"
-                    }`}
-                  >
-                    <Icon size={20} />
-                  </span>
-                  <span className={active ? "text-[#0B1437]" : "text-slate-500"}>
-                    {label}
-                  </span>
+                  <Icon size={19} />
+                  {active && (
+                    <span className="text-xs font-extrabold">{label}</span>
+                  )}
                 </Link>
               </li>
             );
