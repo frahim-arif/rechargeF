@@ -122,15 +122,18 @@ export default function Navbar() {
   <Image
     src="/log.png"
     alt="RechargeF"
-    width={56}
-    height={56}
+    width={86}
+    height={86}
     className="h-11 w-11 rounded-xl object-contain sm:h-12 sm:w-12 lg:h-14 lg:w-14"
     priority
   />
   <span className="flex flex-col leading-none">
-    <span className="text-[13px] font-extrabold uppercase tracking-[0.18em] text-[#0B1437] sm:text-sm lg:text-[15px]">
-      Recharge<span className="text-[#3A4BD1]">F</span>
-    </span>
+    <span className="flex items-center text-[14px] font-extrabold uppercase tracking-[0.14em] text-[#0B1437] sm:text-[15px] lg:text-[17px]">
+  Recharge
+  <span className="ml-1 inline-flex items-center justify-center rounded-md bg-gradient-to-br from-[#3A4BD1] to-[#7C3AED] px-1.5 py-0.5 text-white shadow-sm shadow-indigo-300/50">
+    F
+  </span>
+</span>
     <span className="mt-1 hidden text-[9px] font-semibold uppercase tracking-[0.28em] text-slate-400 sm:block">
       Fast &bull; Simple
     </span>
