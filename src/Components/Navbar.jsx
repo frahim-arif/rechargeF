@@ -122,8 +122,8 @@ export default function Navbar() {
   <Image
     src="/log.png"
     alt="RechargeF"
-    width={160}
-    height={160}
+    width={220}
+    height={220}
     className="h-14 w-14 object-contain sm:h-16 sm:w-16 lg:h-20 lg:w-20"
     priority
   />
