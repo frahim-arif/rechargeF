@@ -115,22 +115,27 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-[#E3E7F1] bg-white/90 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5 lg:h-[68px] lg:px-8">
-          {/* LOGO */}
-          <Link href="/" className="flex shrink-0 items-center gap-2.5">
-            <Image
-              src="/log.png"
-              alt=""
-              width={36}
-              height={36}
-              className="h-9 w-9 rounded-xl object-contain"
-              priority
-            />
-            <span className="text-[19px] font-black tracking-tight text-[#0B1437]">
-              Recharge<span className="text-[#3A4BD1]">F</span>
-            </span>
-          </Link>
+    <header className="sticky top-0 z-50 border-b border-[#E3E7F1] bg-white/90 backdrop-blur">
+  <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-5 lg:h-[76px] lg:px-8">
+         {/* LOGO */}
+<Link href="/" className="flex shrink-0 items-center gap-2 sm:gap-3">
+  <Image
+    src="/log.png"
+    alt="RechargeF"
+    width={56}
+    height={56}
+    className="h-11 w-11 rounded-xl object-contain sm:h-12 sm:w-12 lg:h-14 lg:w-14"
+    priority
+  />
+  <span className="flex flex-col leading-none">
+    <span className="text-[13px] font-extrabold uppercase tracking-[0.18em] text-[#0B1437] sm:text-sm lg:text-[15px]">
+      Recharge<span className="text-[#3A4BD1]">F</span>
+    </span>
+    <span className="mt-1 hidden text-[9px] font-semibold uppercase tracking-[0.28em] text-slate-400 sm:block">
+      Fast &bull; Simple
+    </span>
+  </span>
+</Link>
 
           {/* DESKTOP LINKS */}
           <nav
